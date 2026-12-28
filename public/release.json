@@ -1,28 +1,28 @@
 {
-  "version": "2.2.0",
+  "version": "2.3.0",
   "name": "Mezgeb 2",
   "type": "interface",
   "notes": {
     "en": [
-      "Automatic update checks and clearer download progress."
+      "Floating header, new menu shortcuts and redesigned settings and lists."
     ],
     "am": [
-      "ራስ-ሰር የዝመና ፍለጋ እና የማውረድ ሂደት ማሳያ።"
+      "አዲስ ራስጌ፣ የምናሌ አቋራጮች፣ ቅንብሮችና ዝርዝሮች።"
     ],
     "om": [
-      "Haaromsa ofumaan barbaada, adeemsa buufannaa agarsiisa."
+      "Mataduree, baafata, qindaaʼinootaa fi tarreewwan haaraa."
     ],
     "ti": [
-      "ዝመና ብባዕሉ ይደሊ፣ ከይዲ ምውራድ የርኢ።"
+      "ሓድሽ ርእሲ፣ ዝርዝር ምርጫን ቅጥዕታትን።"
     ],
     "so": [
-      "Hubinta cusboonaysiinta oo otomaatig ah iyo muujinta soo dejinta."
+      "Madax cusub, liiska gaaban iyo dejinta oo la hagaajiyay."
     ],
     "aa": [
-      "Qusbane isih gorra, oobisiyya yaybulla."
+      "Qusba menu, massoyna kee galme."
     ],
     "ar": [
-      "بحث تلقائي عن التحديثات وعرض تقدّم التنزيل."
+      "شريط علوي عائم واختصارات جديدة وقوائم وإعدادات بتصميم جديد."
     ]
   }
 }
