@@ -24,3 +24,33 @@ html[data-mezgeb-native=true] body,html[data-mezgeb-native=true] #root {margin:0
 .signature-detail .settings-section input[type=file] {max-width:100%;min-height:48px}
 .signature-detail .settings-section:has(input[type=file]) p {margin:0;line-height:1.55}
 .signature-balance strong {overflow-wrap:anywhere}
+
+/* Four destinations share a floating track. Creation stays independently reachable. */
+.signature-v2 .signature-nav.ledger-dock {
+  position:fixed; bottom:calc(14px + var(--mezgeb-safe-bottom,0px)); left:var(--mezgeb-safe-left,0px); right:var(--mezgeb-safe-right,0px);
+  width:min(94vw,570px,calc(100% - var(--mezgeb-safe-left,0px) - var(--mezgeb-safe-right,0px) - 16px));
+  margin:auto; padding:0; gap:clamp(10px,3vw,18px); align-items:center; min-height:0;height:auto;
+  border:none; background:none;box-shadow:none;pointer-events:none;backdrop-filter:none;
+}
+.ledger-dock>* {pointer-events:auto;transition:transform .2s ease}
+.ledger-glass {flex:1;min-width:0;border-radius:99px;padding:5px;background:rgba(255,255,255,.88);border:1px solid #fffe;box-shadow:0 8px 26px #25204c20,0 2px 6px #25134010,inset 0 1px 0 #fff;backdrop-filter:blur(14px)}
+.ledger-track {display:flex;position:relative;isolation:isolate}
+.ledger-track i {position:absolute;inset:0 auto 0 0;border-radius:99px;width:38%;background:linear-gradient(115deg,#3821c4,#512df7);z-index:-1;opacity:0;transition:transform .28s cubic-bezier(.4,1,.5,1),opacity .15s}
+.ledger-track:has([aria-current]) i {opacity:1}
+.ledger-track:has(a:nth-of-type(2)[aria-current]) i {transform:translateX(54.386%)}
+.ledger-track:has(a:nth-of-type(3)[aria-current]) i {transform:translateX(108.772%)}
+.ledger-track:has(a:nth-of-type(4)[aria-current]) i {transform:translateX(163.158%)}
+.ledger-track a {display:flex;align-items:center;justify-content:center;flex:1 1 0;min-width:0;min-height:48px;border-radius:99px;color:var(--ink);transition:flex-basis .28s cubic-bezier(.4,1,.5,1);touch-action:manipulation}
+.ledger-track a[aria-current] {flex:0 0 38%;color:white;gap:4px}
+.ledger-track svg {flex:none}
+.ledger-track span {display:none;line-height:1.15;font-weight:650;font-size:clamp(10px,2.9vw,13px);max-width:calc(100% - 30px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ledger-track a[aria-current] span {display:block}
+.ledger-dock .ledger-create {display:grid;place-items:center;width:56px;height:56px;border-radius:50%;border:1px solid #ffffff70;box-shadow:0 6px 18px #4120ca40,inset 0 1px #ffffff45;background:var(--brand-gradient);color:white;cursor:pointer}
+.ledger-glass:active {transform:scale(1.035)}
+.ledger-create:active {transform:scale(.93)}
+.ledger-dock :focus-visible {outline:2px solid #826cff;outline-offset:2px}
+[data-theme=dark] .ledger-glass {background:rgba(27,26,51,.9);border-color:#ffffff40;box-shadow:0 8px 26px #0005}
+[data-theme=dark] .ledger-track a:not([aria-current]) {color:#efefff}
+@media(max-width:370px){.ledger-track svg{width:19px}.ledger-dock .ledger-create{width:50px;height:50px}.ledger-track span{max-width:calc(100% - 23px);font-size:10px}}
+@supports not selector(:has(*)){.ledger-track a[aria-current]{background:#4925f5}}
+@media(prefers-reduced-motion:reduce){.ledger-dock>*,.ledger-track i,.ledger-track a{transition:none}.ledger-dock>*:active{transform:none}}
