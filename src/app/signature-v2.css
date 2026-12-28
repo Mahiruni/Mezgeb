@@ -54,3 +54,14 @@ html[data-mezgeb-native=true] body,html[data-mezgeb-native=true] #root {margin:0
 @media(max-width:370px){.ledger-track svg{width:19px}.ledger-dock .ledger-create{width:50px;height:50px}.ledger-track span{max-width:calc(100% - 23px);font-size:10px}}
 @supports not selector(:has(*)){.ledger-track a[aria-current]{background:#4925f5}}
 @media(prefers-reduced-motion:reduce){.ledger-dock>*,.ledger-track i,.ledger-track a{transition:none}.ledger-dock>*:active{transform:none}}
+
+/* Let Android handle momentum normally, without browser pull-to-refresh or edge bounce. */
+html[data-mezgeb-native=true],
+html[data-mezgeb-native=true] body {
+  overscroll-behavior: none;
+  scroll-behavior: auto;
+  overflow-x: clip;
+}
+html[data-mezgeb-native=true] :is(.drawer-scroll,.modal-content,.signature-sheet,[role=listbox]) {
+  overscroll-behavior-y: none;
+}

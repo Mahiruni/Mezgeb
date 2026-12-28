@@ -1,11 +1,11 @@
 {
-  "version": "2.1.0",
+  "version": "2.1.1",
   "name": "Mezgeb 2",
   "type": "interface",
   "notes": {
     "en": [
-      "Floating navigation with a sliding violet highlight.",
-      "Tap the separate plus button to record a new entry."
+      "Pulling down at the top keeps the header and footer in place.",
+      "Normal scrolling stays enabled."
     ]
   }
 }

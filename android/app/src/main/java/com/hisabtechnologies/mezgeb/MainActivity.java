@@ -69,6 +69,9 @@ public final class MainActivity extends Activity {
         getWindow().setNavigationBarColor(Color.rgb(16, 17, 37));
         WebView.setWebContentsDebuggingEnabled(false);
         webView = new WebView(this);
+        // Prevent Android edge stretch from dragging the entire app, including fixed controls.
+        webView.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        webView.setHorizontalScrollBarEnabled(false);
 
         webView.setBackgroundColor(Color.rgb(16, 17, 37));
         FrameLayout viewport = new FrameLayout(this);
