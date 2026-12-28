@@ -164,7 +164,7 @@ public final class MainActivity extends Activity {
                 if (request.isForMainFrame() && "https".equalsIgnoreCase(url.getScheme())
                         && APP_HOST.equalsIgnoreCase(url.getHost()) && "/native-update".equals(url.getPath())) {
                     if (request.hasGesture()) {
-                        if (!"com.hisabtechnologies.mezgeb".equals(getPackageName())) Toast.makeText(MainActivity.this,"Recovery test cannot install production updates.",Toast.LENGTH_LONG).show();
+                        if (!"com.hisabtechnologies.mezgeb.next".equals(getPackageName())) Toast.makeText(MainActivity.this,"Recovery test cannot install production updates.",Toast.LENGTH_LONG).show();
                         else nativeUpdates.check();
                     }
                     return true;

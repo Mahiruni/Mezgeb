@@ -17,3 +17,10 @@
 :root[data-mezgeb-native="true"] .signature-header .signature-brand.compact svg{width:38px;height:38px}
 :root[data-mezgeb-native="true"] .signature-drawer{padding-top:0}
 :root[data-mezgeb-native="true"] .drawer-head{padding-top:8px}
+
+/* Keep the Android header flush with the measured native content area. */
+html[data-mezgeb-native=true] body,html[data-mezgeb-native=true] #root {margin:0;padding-top:0}
+.signature-detail .settings-section:has(input[type=file]) {display:flex;flex-direction:column;gap:12px}
+.signature-detail .settings-section input[type=file] {max-width:100%;min-height:48px}
+.signature-detail .settings-section:has(input[type=file]) p {margin:0;line-height:1.55}
+.signature-balance strong {overflow-wrap:anywhere}

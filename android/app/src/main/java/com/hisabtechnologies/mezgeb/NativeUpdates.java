@@ -34,7 +34,7 @@ import javax.net.ssl.HttpsURLConnection;
 
 /** Native package updates are separate from the web interface and never trust an arbitrary URL. */
 final class NativeUpdates {
-    private static final String HOST = "https://mezgeb-omega.vercel.app";
+    private static final String HOST = "https://mezgeb-updates.eddieaman475.workers.dev";
     private static final long MAX_BYTES = 150L * 1024L * 1024L;
     private final Activity activity;
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
