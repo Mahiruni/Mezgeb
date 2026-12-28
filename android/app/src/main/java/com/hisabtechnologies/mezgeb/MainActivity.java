@@ -109,7 +109,9 @@ public final class MainActivity extends Activity {
                     params.setMargins(bars.left, bars.top, bars.right, safeBottom);
                     webView.setLayoutParams(params);
                 }
-                return insets;
+                // The margins above already exclude the bars, cutout and IME.
+                // Do not let WebView reserve the same space again.
+                return WindowInsets.CONSUMED;
             });
         }
         // Android 8-10 retain their normal non-fullscreen window behavior.
