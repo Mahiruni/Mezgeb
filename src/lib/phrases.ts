@@ -213,6 +213,15 @@ Net result|ጽሩይ ውጽኢት|Natiijada saafiga ah|Raage lakqo|صافي ال
 Track where money goes|ወጻኢኹም ተኸታተሉ|La soco kharashyada|Korsa wagit|تتبّع مصروفاتك|ወጪዎን ይከታተሉ|Baasii keessan hordofaa
 Capture revenue in seconds|ኣታዊ ብቕልጡፍ መዝግቡ|Degdeg u qor dakhliga|Culenta sissikuk galmees|سجّل الإيرادات في ثوانٍ|ገቢዎን በፍጥነት ይመዝግቡ|Galii saffisaan galmeessi
 Manage customer balances|ሚዛን ዓማዊል ኣመሓድሩ|Maamul hadhaaga macaamiisha|Macmiilih lakqo massoysi|إدارة أرصدة العملاء|የደንበኞችን ቀሪ ሂሳብ ያስተዳድሩ|Herrega maamiltootaa bulchi
-See the bigger picture|ጽማቕ ርኣዩ|Arag sawirka guud|Inkih wagit|شاهد الصورة الكاملة|አጠቃላይ ሁኔታውን ይመልከቱ|Haala waliigalaa ilaali`.split("\n");
+See the bigger picture|ጽማቕ ርኣዩ|Arag sawirka guud|Inkih wagit|شاهد الصورة الكاملة|አጠቃላይ ሁኔታውን ይመልከቱ|Haala waliigalaa ilaali
+Profit & loss|መኽሰብን ክሳራን|Faa’iido iyo khasaare|Faayda kee kasaara|الأرباح والخسائر|ትርፍና ኪሳራ|Bu'aa fi kasaaraa
+Businesses|ትካላት|Ganacsiyada|Naggaaritte|الأنشطة التجارية|ንግዶች|Daldalawwan
+Invoice|ፋክቱር|Qaansheegad|Faktuura|فاتورة|የክፍያ መጠየቂያ|Gaaffii kaffaltii
+Device lock|መዕጸዊ መሳርሒ|Qufulka qalabka|Telefoon qulfu|قفل الجهاز|የመሣሪያ መቆለፊያ|Qulfii meeshaa
+Payment reminder|መዘኻኸሪ ክፍሊት|Xusuusin lacag bixin|Mekla kassiisa|تذكير بالدفع|የክፍያ ማስታወሻ|Yaadachiisa kaffaltii
+Deleted transactions|ዝተደምሰሱ ዕድግታትን መሸጣታትን|Macaamillada la tirtiray|Bayte galme|المعاملات المحذوفة|የተሰረዙ ግብይቶች|Daldala haqame
+Restore|ምለስ|Soo celi|Qagis|استعادة|መልስ|Deebisi
+Additional businesses are stored on this device only.|ተወሰኽቲ ትካላት ኣብዚ መሳርሒ ጥራይ ይቕመጣ።|Ganacsiyada kale qalabkan oo keliya ayaa lagu kaydiyaa.|Ossotinah yan naggaara a telefoonul calli daffeyta.|تُحفظ الأنشطة الإضافية على هذا الجهاز فقط.|ተጨማሪ ንግዶች በዚህ መሣሪያ ብቻ ይቀመጣሉ።|Daldalawwan dabalataa meeshaa kana qofa irratti kuufamu.
+Last 20 deletions on this device|ኣብዚ መሳርሒ ዝተደምሰሱ ናይ መወዳእታ 20|20-kii ugu dambeeyay ee qalabkan laga tirtiray|A telefoonul bayte ellecaboh 20|آخر 20 عملية حذف على هذا الجهاز|በዚህ መሣሪያ ላይ በቅርቡ የተሰረዙ 20 ግብይቶች|Galmeewwan 20 dhuma irratti meeshaa kana irraa haqaman`.split("\n");
 const catalog=new Map(rows.map(row=>{const [source,...values]=row.split("|");return [source,values] as const;}));
 export const translate=(locale:string,source:string)=>catalog.get(source)?.[["ti","so","aa","ar","am","om"].indexOf(locale)]?.trim()||source;

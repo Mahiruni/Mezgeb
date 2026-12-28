@@ -138,3 +138,12 @@ html[data-mezgeb-native=true] :is(.drawer-scroll,.modal-content,.signature-sheet
 .signature-v2 .entry-amount{font-variant-numeric:tabular-nums}
 [dir=rtl] :is(.crown.detail .header-icon,.drawer-row svg:last-child,.row-chevron,.drawer-workspace>svg){transform:scaleX(-1)}
 @media(max-height:600px){.drawer-workspace{padding-block:9px}.drawer-footer .drawer-row{min-height:40px}}
+.mz-trend{display:grid;gap:9px;padding:18px;margin-block:14px;font-variant-numeric:tabular-nums}
+.mz-bars{display:flex;justify-content:space-around;gap:3px;font-size:11px;text-align:center}
+.mz-bars>div{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.mz-bars>div>div{height:85px;display:flex;align-items:end;justify-content:center;gap:3px;border-bottom:1px solid #918bd844;margin-bottom:5px;background:repeating-linear-gradient(0deg,transparent 0 26px,#938dae21 27px)}
+.mz-bars i{width:24%;max-width:18px;background:#694afa;border-radius:5px 5px 0 0}
+.mz-bars i+i{background:#eb805b}.mz-trend small b{color:#8267ff}.mz-trend small span{color:#eb805b}
+.entry-list .entry{padding-block:15px;border-radius:14px}.entry-list .entry:active{background:#7667ed1c}
+[data-theme=dark] .mz-trend,[data-theme=dark] .entry-list .entry{background:#1e2032;color:#f4f3ff}
+@media print{body:has(.receipt-paper) *{visibility:hidden!important}.receipt-paper,.receipt-paper *{visibility:visible!important}body:has(.receipt-paper) .receipt-paper,body:has(.receipt-paper) .receipt-paper *{visibility:visible!important}.receipt-paper{position:absolute;inset:0 auto auto 0;width:100%;max-width:100%!important}.receipt-paper h2{color:#492ad8}.receipt-paper header{border-bottom:3px solid #492ad8}}

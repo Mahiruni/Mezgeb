@@ -3,7 +3,7 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState } f
 import { useLedger } from "./providers";
 import { createClient } from "@/lib/supabase/client";
 import { getSupabaseConfig } from "@/lib/supabase/config";
-import { type Document, type SyncMeta, readSyncMeta, storeSyncMeta, disconnectSyncAccount, createRecoveryCopy, commitCloudSnapshot, readRecoveryCopies, type RecoveryCopy } from "@/lib/mezgeb";
+import { workspaceId,type Document, type SyncMeta, readSyncMeta, storeSyncMeta, disconnectSyncAccount, createRecoveryCopy, commitCloudSnapshot, readRecoveryCopies, type RecoveryCopy } from "@/lib/mezgeb";
 import { isSameLedger, mergeLedgers, type Conflict } from "@/lib/sync/merge";
 import { decideAutoPair } from "@/lib/sync/auto-pair";
 
@@ -22,7 +22,7 @@ type SyncContextValue = {
   recover:(copy:RecoveryCopy)=>Promise<void>;
 };
 const Context=createContext<SyncContextValue|null>(null);
-const activeConfig=Boolean(getSupabaseConfig());
+const activeConfig=workspaceId==="main"&&Boolean(getSupabaseConfig());
 function errMessage(e:unknown){return e instanceof Error?e.message:"Cloud is unavailable; local records were retained.";}
 function isOnline(){return typeof navigator!=="undefined" && navigator.onLine!==false;}
 async function remoteGET():Promise<CloudReply>{

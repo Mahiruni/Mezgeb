@@ -1,28 +1,28 @@
 {
-  "version": "2.3.0",
+  "version": "3.0.0",
   "name": "Mezgeb 2",
   "type": "interface",
   "notes": {
     "en": [
-      "Floating header, new menu shortcuts and redesigned settings and lists."
+      "Profit & loss · Businesses · Invoice · Device lock · Payment reminder · Deleted transactions"
     ],
     "am": [
-      "አዲስ ራስጌ፣ የምናሌ አቋራጮች፣ ቅንብሮችና ዝርዝሮች።"
+      "ትርፍና ኪሳራ · ንግዶች · የክፍያ መጠየቂያ · የመሣሪያ መቆለፊያ · የክፍያ ማስታወሻ · የተሰረዙ ግብይቶች"
     ],
     "om": [
-      "Mataduree, baafata, qindaaʼinootaa fi tarreewwan haaraa."
+      "Bu'aa fi kasaaraa · Daldalawwan · Gaaffii kaffaltii · Qulfii meeshaa · Yaadachiisa kaffaltii · Daldala haqame"
     ],
     "ti": [
-      "ሓድሽ ርእሲ፣ ዝርዝር ምርጫን ቅጥዕታትን።"
+      "መኽሰብን ክሳራን · ትካላት · ፋክቱር · መዕጸዊ መሳርሒ · መዘኻኸሪ ክፍሊት · ዝተደምሰሱ ዕድግታትን መሸጣታትን"
     ],
     "so": [
-      "Madax cusub, liiska gaaban iyo dejinta oo la hagaajiyay."
+      "Faa’iido iyo khasaare · Ganacsiyada · Qaansheegad · Qufulka qalabka · Xusuusin lacag bixin · Macaamillada la tirtiray"
     ],
     "aa": [
-      "Qusba menu, massoyna kee galme."
+      "Faayda kee kasaara · Naggaaritte · Faktuura · Telefoon qulfu · Mekla kassiisa · Bayte galme"
     ],
     "ar": [
-      "شريط علوي عائم واختصارات جديدة وقوائم وإعدادات بتصميم جديد."
+      "الأرباح والخسائر · الأنشطة التجارية · فاتورة · قفل الجهاز · تذكير بالدفع · المعاملات المحذوفة"
     ]
   }
 }

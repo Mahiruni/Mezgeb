@@ -52,8 +52,58 @@ public final class MainActivity extends Activity {
     private LedgerExport ledgerExport;
     private ValueCallback<Uri[]> pendingFileSelection;
 
+    private boolean locked, prompting;
+    private android.app.AlertDialog cover;
+    private boolean enabled(){return getPreferences(0).getBoolean("lock",false);}
+    private void protect(boolean value){
+        if(value)getWindow().addFlags(8192);else getWindow().clearFlags(8192);
+    }
+    private void unlock(){
+        locked=false;prompting=false;if(webView!=null)webView.setVisibility(android.view.View.VISIBLE);
+        if(cover!=null)cover.dismiss();
+    }
+    private void challenge(boolean configure){
+        if(prompting||isFinishing())return;
+        android.app.KeyguardManager km=getSystemService(android.app.KeyguardManager.class);
+        if(!km.isDeviceSecure()){
+            android.widget.Toast.makeText(this,"Set a device screen lock first.",1).show();return;
+        }
+        prompting=true;
+        if(android.os.Build.VERSION.SDK_INT<30){
+            startActivityForResult(km.createConfirmDeviceCredentialIntent("Mezgeb",null),configure?813:812);return;
+        }
+        new android.hardware.biometrics.BiometricPrompt.Builder(this).setTitle("Mezgeb")
+          .setAllowedAuthenticators(android.hardware.biometrics.BiometricManager.Authenticators.BIOMETRIC_STRONG|android.hardware.biometrics.BiometricManager.Authenticators.DEVICE_CREDENTIAL)
+          .build().authenticate(new android.os.CancellationSignal(),getMainExecutor(),new android.hardware.biometrics.BiometricPrompt.AuthenticationCallback(){
+            public void onAuthenticationSucceeded(android.hardware.biometrics.BiometricPrompt.AuthenticationResult result){verified(configure);}
+            public void onAuthenticationError(int code,CharSequence message){prompting=false;}
+          });
+    }
+    private void verified(boolean configure){
+        if(configure){
+            boolean next=!enabled();
+            getPreferences(0).edit().putBoolean("lock",next).apply();protect(next);
+            android.widget.Toast.makeText(this,next?"Mezgeb lock enabled":"Mezgeb lock disabled",0).show();
+        }
+        unlock();
+    }
+    @Override protected void onStop(){
+        if(enabled()){locked=true;if(webView!=null)webView.setVisibility(android.view.View.INVISIBLE);}
+        super.onStop();
+    }
+    @Override protected void onResume(){
+        super.onResume();
+        if(!locked||!enabled()||prompting)return;
+        if(cover==null){
+            android.widget.Button retry=new android.widget.Button(this);retry.setText("Unlock Mezgeb");
+            retry.setOnClickListener(v->challenge(false));
+            cover=new android.app.AlertDialog.Builder(this).setView(retry).setCancelable(false).create();
+        }
+        if(webView!=null)webView.setVisibility(android.view.View.INVISIBLE);cover.show();cover.getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(0xff231765));
+        cover.getWindow().setLayout(-1,-1);challenge(false);
+    }
     @Override public void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
+        super.onCreate(savedInstanceState);locked=enabled();protect(locked);
         try { initialize(savedInstanceState); } catch (RuntimeException | LinkageError failure) {
             Log.e(TAG, "Native startup failed", failure);
             showRecovery("Mezgeb could not open on this device. Your records have not been cleared.");
@@ -152,12 +202,26 @@ public final class MainActivity extends Activity {
         }
         try {
             if(androidx.webkit.WebViewFeature.isFeatureSupported(androidx.webkit.WebViewFeature.WEB_MESSAGE_LISTENER))
+            {
+                androidx.webkit.WebViewCompat.addWebMessageListener(webView,"MezgebTools",java.util.Collections.singleton("https://"+APP_HOST),(view,message,origin,mainFrame,reply)->{
+                    if(!mainFrame||view.getUrl()==null||!view.getUrl().startsWith("https://"+APP_HOST+BundledUi.PREFIX+"/")||locked)return;
+                    String action=message.getData();
+                    if("lock".equals(action))new android.app.AlertDialog.Builder(this).setTitle(enabled()?"Disable Mezgeb lock?":"Enable Mezgeb lock?").setPositiveButton(android.R.string.ok,(d,w)->challenge(true)).setNegativeButton(android.R.string.cancel,null).show();
+                    if(action!=null&&action.startsWith("sms:")&&action.length()<1200){
+                        int end=action.indexOf('|');
+                        if(end<5||!action.substring(4,end).matches("[+]?[0-9]{5,16}"))return;
+                        Intent draft=new Intent(Intent.ACTION_SENDTO,Uri.fromParts("smsto",action.substring(4,end),null));
+                        draft.putExtra("sms_body",action.substring(end+1));
+                        try{startActivity(draft);}catch(android.content.ActivityNotFoundException e){android.widget.Toast.makeText(this,"No SMS app",0).show();}
+                    }
+                    if("print".equals(action))getSystemService(android.print.PrintManager.class).print("Mezgeb",view.createPrintDocumentAdapter("Mezgeb"),new android.print.PrintAttributes.Builder().build());
+                });
                 androidx.webkit.WebViewCompat.addWebMessageListener(webView,"MezgebTheme",java.util.Collections.singleton("https://"+APP_HOST),(view,message,origin,mainFrame,reply)->{
                     if(!mainFrame||!"https".equals(origin.getScheme())||!APP_HOST.equals(origin.getHost())||(origin.getPort()!=-1&&origin.getPort()!=443))return;
                     String value=message.getData();if(!"light".equals(value)&&!"dark".equals(value))return;
                     darkTheme="dark".equals(value);applySystemBarAppearance();
                 });
-        }catch(RuntimeException | LinkageError unavailable){Log.w(TAG,"Theme bridge unavailable",unavailable);}
+        }}catch(RuntimeException | LinkageError unavailable){Log.w(TAG,"Theme bridge unavailable",unavailable);}
         webView.setWebViewClient(new WebViewClient() {
             @Override public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
                 return BundledUi.response(MainActivity.this,request.getUrl(),request.getMethod());
@@ -289,6 +353,7 @@ public final class MainActivity extends Activity {
 
     @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
+        if(requestCode==812||requestCode==813){prompting=false;if(resultCode==RESULT_OK)verified(requestCode==813);return;}
         if (requestCode == LedgerExport.REQUEST && ledgerExport != null) {ledgerExport.result(resultCode,data);return;}
         if (requestCode == PICK_FILE_REQUEST && pendingFileSelection != null) {
             pendingFileSelection.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(resultCode, data));

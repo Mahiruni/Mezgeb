@@ -1,5 +1,5 @@
-export const APP_VERSION="2.3.0";
-export const APP_VERSION_CODE=24;
+export const APP_VERSION="3.0.0";
+export const APP_VERSION_CODE=25;
 export type UpdateInfo={version:string;notes:string[];bytes?:number};
 function notes(value:unknown,locale:string):string[]{if(!value||typeof value!=="object")return [];const map=value as Record<string,unknown>;const selected=map[locale]??map.en;return Array.isArray(selected)?selected.filter((s):s is string=>typeof s==="string").slice(0,12).map(s=>s.slice(0,500)):[];}
 export function parseUpdate(value:unknown,native:boolean,locale:string):UpdateInfo|null{

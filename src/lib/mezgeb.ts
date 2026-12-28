@@ -75,12 +75,13 @@ export const syncMetaSchema = z.object({
   base:documentSchema,lastSyncedAt:z.number().finite(),enabled:z.literal(true),
   holdForReview:z.boolean().optional()
 });
+export const workspaceId=(()=>{try{const key=localStorage.getItem("mz.active")||"";return /^[a-f0-9-]{36}$/.test(key)?key:"main"}catch{return "main"}})();
 class MezgebLocalDB extends Dexie {
  documents!: Table<{ key: string; value: Document }, string>;
  syncStates!: Table<SyncMeta,string>;
  recovery!: Table<RecoveryCopy,string>;
  constructor(){
-   super("mezgeb_local_v2");
+   super("mezgeb_local_v2"+(workspaceId==="main"?"":"_"+workspaceId));
    this.version(1).stores({documents:"key"});
    this.version(2).stores({documents:"key",syncStates:"key",recovery:"id,at,accountId"});
  }
@@ -89,7 +90,11 @@ let database: MezgebLocalDB | null = null;
 function db(){if(!database)database=new MezgebLocalDB();return database;}
 export async function loadDocument():Promise<Document>{
   const record=await db().documents.get("main");
-  if(!record)return initialDocument();
+  if(!record){
+   const d=initialDocument();
+   if(workspaceId!=="main")d.business.name=JSON.parse(localStorage.getItem("mz.spaces")||"{}")[workspaceId]||"";
+   return d;
+  }
   const valid=documentSchema.safeParse(record.value);
   if(!valid.success)throw new Error("Saved ledger validation failed; data was not overwritten.");
   return valid.data;
