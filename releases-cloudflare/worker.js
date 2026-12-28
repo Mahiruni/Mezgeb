@@ -2,7 +2,7 @@ const release={available:true,versionName:"2.1.1",versionCode:22,bytes:1709673,a
 export default {async fetch(req,env){
  const path=new URL(req.url).pathname;
  if(!['GET','HEAD'].includes(req.method))return new Response(null,{status:405});
- if(path==='/native-update.json')return Response.json(release,{headers:{'Access-Control-Allow-Origin':'*','Cache-Control':'no-store'}});
+ if(path==='/native-update.json')return Response.json({available:false,reason:"pending_review"},{headers:{'Access-Control-Allow-Origin':'*','Cache-Control':'no-store'}});
  if(path!==release.apkPath && path!=="/releases/Mezgeb-2.1.0.apk" && path!=="/releases/Mezgeb-2.0.0.apk")return new Response(null,{status:404});
  const apk=await env.RELEASES.get(path.split('/').pop());
  if(!apk||apk.size!==(path===release.apkPath?release.bytes:1709673))return new Response(null,{status:503});

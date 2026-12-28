@@ -1,3 +1,4 @@
+import {translate} from "./phrases";
 import Dexie, { type Table } from "dexie";
 import { z } from "zod";
 
@@ -195,7 +196,7 @@ export function toCents(value:string|number):number{
  return cents;
 }
 export function money(cents:number, locale:Locale="en"):string{
- const number=new Intl.NumberFormat(locale==="am"?"am-ET":"en-US",{minimumFractionDigits:2,maximumFractionDigits:2}).format(cents/100);
+ const number=new Intl.NumberFormat(locale==="en"?"en-US":locale,{minimumFractionDigits:2,maximumFractionDigits:2}).format(cents/100);
  return number+" ETB";
 }
 export function todayISO(){const d=new Date();return localDate(d);}
@@ -255,4 +256,4 @@ export const copy = {
  ,om:{home:"Cuunfaa",ledger:"Galmee",receipts:"Nagahee",reports:"Gabaasa",dube:"Liqii",settings:"Qindaa’ina",plans:"Karoora",welcome:"Baga gara Mezgeb dhuftan",hello:"Daldala keessan sirnaan galmeessaa.",sale:"Gurgurtaa galmeessi",expense:"Baasii galmeessi",sales:"Gurgurtaa",expenses:"Baasii",balance:"Haftee qulqulluu",recent:"Gocha dhiheenyaa",outstanding:"Liqii hin kaffalamne",addCustomer:"Maamila dabali",customer:"Maamila",amount:"Hamma",save:"Olkaa’i",cancel:"Haqi",newEntry:"Galmee haaraa",date:"Guyyaa",category:"Gosa",method:"Mala kaffaltii",note:"Yaadannoo (filannoo)",print:"Maxxansi",download:"Buufadhu",empty:"Homtuu hin jiru",search:"Daldala barbaadi",vat:"Haala VAT",draft:"Wixinee",local:"Meeshaa kana irratti qofa",reportsTitle:"Hubannoo daldalaa",import:"Galmee durii galchi",backup:"Kuusaa baasi",month:"Ji’a"}
 } as const;
 export type CopyKey = keyof typeof copy.en;
-export function label(locale:Locale,key:CopyKey){return (locale==="am"?copy.am:locale==="om"?copy.om:copy.en)[key];}
+export function label(locale:Locale,key:CopyKey){return locale==="am"?copy.am[key]:locale==="om"?copy.om[key]:translate(locale,copy.en[key]);}

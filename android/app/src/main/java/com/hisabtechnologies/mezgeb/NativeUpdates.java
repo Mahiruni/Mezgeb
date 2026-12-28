@@ -85,15 +85,32 @@ final class NativeUpdates {
         for (byte value : bytes) result.append(String.format(Locale.ROOT, "%02x", value & 0xff));
         return result.toString();
     }
-    void check() {
+    private int language=-1;
+    private JSONObject translations;
+    private String t(String key) {
+        if(language<0)return key;
+        try {
+            if(translations==null) {
+                try(InputStream in=activity.getAssets().open("mezgeb-ui/updates.json");
+                    ByteArrayOutputStream bytes=new ByteArrayOutputStream()){
+                    byte[] buf=new byte[4096];int n;
+                    while((n=in.read(buf))!=-1)bytes.write(buf,0,n);
+                    translations=new JSONObject(bytes.toString("UTF-8"));
+                }
+            }
+            return translations.getJSONArray(key).optString(language,key);
+        }catch(Exception e){return key;}
+    }
+    void check(String locale) {
         if (!busy.compareAndSet(false, true)) return;
         cancelled.set(false);
-        Toast.makeText(activity, "Checking secure Mezgeb updates…", Toast.LENGTH_SHORT).show();
+        language=java.util.Arrays.asList("ti","so","aa","ar","am","om").indexOf(locale);
+        Toast.makeText(activity, t("Checking for updates…"), Toast.LENGTH_SHORT).show();
         executor.execute(() -> {
             try {
                 JSONObject m = metadata();
                 if (!m.optBoolean("available", false)) {
-                    message("Mezgeb updates", "No verified native APK has been published. Your web interface updates separately.");
+                    message(t("App updates"), t("pending_review".equals(m.optString("reason"))?"Updates paused for review":"Update unavailable"));
                     return;
                 }
                 String name = m.getString("versionName");
@@ -103,23 +120,23 @@ final class NativeUpdates {
                     || !hash.matches("[a-fA-F0-9]{64}") || size <= 0 || size > MAX_BYTES)
                     throw new Exception("The release metadata is invalid.");
                 PackageInfo installed = activity.getPackageManager().getPackageInfo(activity.getPackageName(), signatureFlags());
-                if (code <= version(installed)) { message("Mezgeb updates", "You already have the latest native version."); return; }
+                if (code <= version(installed)) { message(t("App updates"),t("Update unavailable")); return; }
                 ui(() -> new AlertDialog.Builder(activity).setTitle("Mezgeb " + name)
-                    .setMessage("Download a verified update (" + String.format(Locale.ROOT, "%.1f MB", size / 1000000.0)
-                        + ")? Your existing app and records will be preserved. Android will ask you to approve installation.")
-                    .setNegativeButton("Later", null).setPositiveButton("Update", (dialog, which) -> {
+                    .setMessage(t("Download and review in Android")+" (" + String.format(Locale.ROOT, "%.1f MB", size / 1000000.0)
+                        + ")")
+                    .setNegativeButton(t("Later"), null).setPositiveButton(t("Download"), (dialog, which) -> {
                         if (!activity.getPackageManager().canRequestPackageInstalls()) {
-                            new AlertDialog.Builder(activity).setTitle("Allow app updates")
-                                .setMessage("Android requires your permission to install updates from Mezgeb. Enable it in Settings, then return and check for updates again.")
-                                .setNegativeButton("Cancel", null).setPositiveButton("Open Settings", (d,w) -> {
+                            new AlertDialog.Builder(activity).setTitle(t("App updates"))
+                                .setMessage(t("Android requires installation permission."))
+                                .setNegativeButton(t("Cancel"), null).setPositiveButton(t("Settings"), (d,w) -> {
                                     try { activity.startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + activity.getPackageName()))); }
-                                    catch (Exception unavailable) { message("Update unavailable", "Android installation settings could not be opened."); }
+                                    catch (Exception unavailable) { message(t("Update unavailable"), t("Android requires installation permission.")); }
                                 }).show();
                             return;
                         }
                         download(path, hash, size, code);
                     }).show());
-            } catch (Exception e) { message("Update unavailable", "Could not verify the native release. Please try again online."); }
+            } catch (Exception e) { message(t("Update unavailable"), t("Verification failed")); }
             finally { busy.set(false); }
         });
     }
@@ -129,11 +146,17 @@ final class NativeUpdates {
         LinearLayout content = new LinearLayout(activity); content.setOrientation(LinearLayout.VERTICAL);
         int pad = (int)(24 * activity.getResources().getDisplayMetrics().density);
         content.setPadding(pad,pad,pad,pad);
-        TextView label = new TextView(activity); label.setText("Downloading secure update…");
+        TextView label = new TextView(activity); label.setText(t("Downloading…"));
         ProgressBar progress = new ProgressBar(activity,null,android.R.attr.progressBarStyleHorizontal);
+        int violet=android.graphics.Color.rgb(73,37,245);
+        progress.setProgressTintList(android.content.res.ColorStateList.valueOf(violet));
+        progress.setIndeterminateTintList(android.content.res.ColorStateList.valueOf(violet));
+        progress.setProgressBackgroundTintList(android.content.res.ColorStateList.valueOf(0xffe6e1ff));
+        label.setTextSize(16);
+        label.setPadding(0,0,0,pad/2);
         progress.setMax(100); content.addView(label); content.addView(progress);
-        AlertDialog dialog = new AlertDialog.Builder(activity).setTitle("Mezgeb update").setView(content)
-            .setNegativeButton("Cancel",(d,w)->cancelled.set(true)).setCancelable(false).create();
+        AlertDialog dialog = new AlertDialog.Builder(activity).setTitle(t("App updates")).setView(content)
+            .setNegativeButton(t("Cancel"),(d,w)->cancelled.set(true)).setCancelable(false).create();
         dialog.show();
         executor.execute(() -> {
             File apk = null; int sessionId = -1; PackageInstaller installer = activity.getPackageManager().getPackageInstaller();
@@ -148,12 +171,12 @@ final class NativeUpdates {
                         count += n; if (count > expectedBytes || count > MAX_BYTES) throw new Exception("Unexpected package size.");
                         digest.update(buf,0,n); out.write(buf,0,n);
                         int percent = (int)(count * 100 / expectedBytes);
-                        if (percent != last) { last = percent; ui(() -> progress.setProgress(percent)); }
+                        if (percent != last) { last = percent; ui(() -> {progress.setProgress(percent);label.setText(t("Downloading…")+"  "+percent+"%");}); }
                     }
                 } finally { c.disconnect(); }
                 if (count != expectedBytes || !hex(digest.digest()).equalsIgnoreCase(expectedHash))
                     throw new Exception("Package integrity check failed.");
-                ui(() -> label.setText("Verifying package identity and signature…"));
+                ui(() -> {progress.setIndeterminate(true); label.setText(t("Verifying…"));});
                 PackageManager pm = activity.getPackageManager();
                 PackageInfo current = pm.getPackageInfo(activity.getPackageName(), signatureFlags());
                 PackageInfo candidate = pm.getPackageArchiveInfo(apk.getAbsolutePath(), signatureFlags());
@@ -162,9 +185,27 @@ final class NativeUpdates {
                     || !signatures(candidate).equals(signatures(current)))
                     throw new Exception("Package identity, version or signing certificate differs.");
                 if (cancelled.get() || !active()) throw new Exception("Cancelled");
+                // Never submit a downloaded file until the user has reviewed the verified version.
+                java.util.concurrent.CountDownLatch decision=new java.util.concurrent.CountDownLatch(1);
+                AtomicBoolean approved=new AtomicBoolean(false);
+                final String versionName=candidate.versionName;
+                ui(() -> {
+                    if(cancelled.get()){decision.countDown();return;}
+                    dialog.dismiss();
+                    AlertDialog review=new AlertDialog.Builder(activity)
+                        .setTitle(t("Ready to install")).setMessage("Mezgeb " + versionName)
+                        .setNegativeButton(t("Cancel"),null)
+                        .setPositiveButton(t("Install"),(d,w)->approved.set(true)).create();
+                    review.setOnDismissListener(d->decision.countDown());
+                    review.show();
+                    review.getButton(AlertDialog.BUTTON_POSITIVE).setTextColor(violet);
+                });
+                decision.await();
+                if(!approved.get()||cancelled.get()||!active()){cancelled.set(true);return;}
                 PackageInstaller.SessionParams params = new PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL);
                 params.setAppPackageName(activity.getPackageName()); params.setSize(expectedBytes);
                 if (Build.VERSION.SDK_INT >= 31) params.setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_REQUIRED);
+                ui(() -> { label.setText(t("Installing…"));dialog.show(); });
                 sessionId = installer.createSession(params);
                 try (PackageInstaller.Session session = installer.openSession(sessionId);
                      InputStream in = new java.io.FileInputStream(apk);
@@ -177,6 +218,7 @@ final class NativeUpdates {
                 if (cancelled.get() || !active()) throw new Exception("Cancelled");
                 try (PackageInstaller.Session session = installer.openSession(sessionId)) {
                     Intent result = new Intent(activity, UpdateResultReceiver.class);
+                    result.putExtra("successText",t("Update installed")); result.putExtra("failureText",t("Update not installed"));
                     PendingIntent pending = PendingIntent.getBroadcast(activity, sessionId, result,
                         PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 31 ? PendingIntent.FLAG_MUTABLE : 0));
                     session.commit(pending.getIntentSender()); sessionId = -1;
@@ -185,7 +227,7 @@ final class NativeUpdates {
             } catch (Exception e) {
                 if (sessionId >= 0) { try { installer.abandonSession(sessionId); } catch (Exception ignored) {} }
                 ui(dialog::dismiss);
-                if (!cancelled.get()) message("Update not installed", "The package could not be verified or installed. Your existing app and data have not been replaced.");
+                if (!cancelled.get()) message(t("Update not installed"), t("Verification failed"));
             } finally {
                 if (apk != null) apk.delete(); busy.set(false);
             }

@@ -1,4 +1,5 @@
 "use client";
+import {translate} from "@/lib/phrases";
 import {useLedger} from "@/app/providers";
 import type {Locale} from "@/lib/mezgeb";
 const dictionary:Record<string,readonly [string,string]>={
@@ -501,5 +502,5 @@ const dictionary:Record<string,readonly [string,string]>={
     "Daldala haaraa"
   ]
 };
-export function localize(locale:Locale,source:string){const item=dictionary[source];return item?(locale==="am"?item[0]:locale==="om"?item[1]:source):source;}
+export function localize(locale:Locale,source:string){const item=dictionary[source];return item&&locale==="am"?item[0]:item&&locale==="om"?item[1]:translate(locale,source);}
 export function Localized({text}:{text:string}){const {doc}=useLedger();return <>{localize(doc.locale,text)}</>;}

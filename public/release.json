@@ -1,11 +1,28 @@
 {
-  "version": "2.1.1",
+  "version": "2.2.0",
   "name": "Mezgeb 2",
   "type": "interface",
   "notes": {
     "en": [
-      "Pulling down at the top keeps the header and footer in place.",
-      "Normal scrolling stays enabled."
+      "Automatic update checks and clearer download progress."
+    ],
+    "am": [
+      "ራስ-ሰር የዝመና ፍለጋ እና የማውረድ ሂደት ማሳያ።"
+    ],
+    "om": [
+      "Haaromsa ofumaan barbaada, adeemsa buufannaa agarsiisa."
+    ],
+    "ti": [
+      "ዝመና ብባዕሉ ይደሊ፣ ከይዲ ምውራድ የርኢ።"
+    ],
+    "so": [
+      "Hubinta cusboonaysiinta oo otomaatig ah iyo muujinta soo dejinta."
+    ],
+    "aa": [
+      "Qusbane isih gorra, oobisiyya yaybulla."
+    ],
+    "ar": [
+      "بحث تلقائي عن التحديثات وعرض تقدّم التنزيل."
     ]
   }
 }

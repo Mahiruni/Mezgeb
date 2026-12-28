@@ -1,3 +1,4 @@
+import {ReleaseNotice} from "./release-notice";
 import React,{Component,useEffect,useState,type ReactNode} from "react";
 import {createRoot} from "react-dom/client";
 import "@fontsource-variable/plus-jakarta-sans";
@@ -29,4 +30,4 @@ class StartupBoundary extends Component<{children:ReactNode},{failed:boolean}> {
 document.documentElement.dataset.mezgebNative="true";
 installNativeLinks();
 const root=document.getElementById("root");
-if(root)createRoot(root).render(<StartupBoundary><LedgerProvider><SyncProvider><NativeApp/></SyncProvider></LedgerProvider></StartupBoundary>);
+if(root)createRoot(root).render(<StartupBoundary><LedgerProvider><SyncProvider><NativeApp/><ReleaseNotice/></SyncProvider></LedgerProvider></StartupBoundary>);

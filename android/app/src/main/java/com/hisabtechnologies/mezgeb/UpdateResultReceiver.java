@@ -19,9 +19,9 @@ public final class UpdateResultReceiver extends BroadcastReceiver {
                 catch (Exception ignored) { Toast.makeText(context,"Open Mezgeb to retry the update.",Toast.LENGTH_LONG).show(); }
             }
         } else if (status == PackageInstaller.STATUS_SUCCESS) {
-            Toast.makeText(context,"Mezgeb update installed.",Toast.LENGTH_SHORT).show();
+            Toast.makeText(context,result.getStringExtra("successText"),Toast.LENGTH_SHORT).show();
         } else {
-            Toast.makeText(context,"Mezgeb update was not installed. Your existing app is unchanged.",Toast.LENGTH_LONG).show();
+            Toast.makeText(context,result.getStringExtra("failureText"),Toast.LENGTH_LONG).show();
         }
     }
 }

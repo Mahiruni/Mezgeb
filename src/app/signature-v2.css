@@ -65,3 +65,16 @@ html[data-mezgeb-native=true] body {
 html[data-mezgeb-native=true] :is(.drawer-scroll,.modal-content,.signature-sheet,[role=listbox]) {
   overscroll-behavior-y: none;
 }
+.mz-spin {display:inline-block;width:18px;height:18px;border-radius:50%;border:2px solid currentColor;border-inline-end-color:transparent;animation:mz-turn .72s linear infinite}
+@keyframes mz-turn {to{transform:rotate(360deg)}}
+.mz-writing,.mz-notice {position:fixed;inset-inline:0;margin:auto;box-shadow:0 8px 28px #26138930}
+.mz-writing {z-index:250;top:calc(12px + var(--mezgeb-safe-top));width:max-content;display:flex;align-items:center;gap:10px;background:#4925f5;color:white;border-radius:40px;padding:12px 20px;font-size:14px;font-weight:700;pointer-events:none}
+.mz-notice {bottom:calc(86px + var(--mezgeb-safe-bottom));width:min(92%,440px);border:1px solid var(--line);background:var(--surface);border-radius:22px;z-index:24;padding:14px 18px}
+.mz-notice strong,.mz-notice div {display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.mz-notice div {justify-content:flex-end;margin-top:10px}
+.mz-notice button:not(.btn){background:none;border:0;color:inherit;font:inherit;padding:12px}
+[dir=rtl] .ledger-track {direction:ltr}
+[dir=rtl] .ledger-track a,[dir=rtl] .entry-center {direction:rtl}
+[dir=rtl] .month-nav button svg {transform:scaleX(-1)}
+.signature-v2 .action-pair .btn {white-space:normal;overflow-wrap:anywhere;height:auto}
+@media(prefers-reduced-motion:reduce){.mz-spin{animation:none}}
